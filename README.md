@@ -1,6 +1,14 @@
 # Trampoline Rental API
 
-API REST em **Flask** para **registro e consulta** de aluguéis de trampolins (criação e listagem/consulta por id). A documentação interativa segue **OpenAPI 3** (Swagger / Redoc / RapiDoc) via `flask-openapi3`. O armazenamento é **SQLite** em arquivo local, com esquema gerenciado por **Flask-Migrate** (Alembic).
+API REST em **Flask** para **registro, consulta e cancelamento** de aluguéis de trampolins. A documentação interativa segue **OpenAPI 3** (Swagger / Redoc / RapiDoc) via `flask-openapi3`. O armazenamento é **SQLite** em arquivo local, com esquema gerenciado por **Flask-Migrate** (Alembic).
+
+## Frontend
+
+A interface web do sistema fica em outro repositório:
+
+- **[trampoline-rental](https://github.com/Fernando11K/trampoline-rental)** — frontend (HTML/CSS) que consome esta API.
+
+Configure a URL base da API no frontend conforme o ambiente (por exemplo `http://127.0.0.1:5000` em desenvolvimento). **CORS** está habilitado na API para permitir chamadas a partir de outra origem.
 
 ## Pré-requisitos
 
@@ -13,7 +21,7 @@ API REST em **Flask** para **registro e consulta** de aluguéis de trampolins (c
 ### 1. Clonar o repositório
 
 ```bash
-git clone <url-do-repositório>
+git clone git@github.com:Fernando11K/trampoline-rental-api.git
 cd trampoline-rental-api
 ```
 
@@ -190,10 +198,11 @@ Uma cópia destes comandos está em **[`docs/comandos-uteis.md`](docs/comandos-u
 | `GET /` | Redireciona para a documentação OpenAPI |
 | Documentação interativa | Acesse **`/openapi`** após subir o servidor |
 | `POST /rent` | Criar aluguel |
-| `GET /rent` | Listar aluguéis |
-| `GET /rent/<id>` | Buscar aluguel por identificador |
+| `GET /rent` | Listar aluguéis **ativos** (não cancelados) |
+| `GET /rent/<id>` | Buscar aluguel ativo por identificador |
+| `DELETE /rent/<id>` | Cancelar aluguel (marca como cancelado; a data volta a ficar disponível) |
 
-**CORS** está habilitado na aplicação para consumo a partir de outros origens em desenvolvimento.
+Detalhes de contrato, códigos de resposta e exemplos estão na OpenAPI em **`/openapi`**.
 
 ## Estrutura relevante do projeto
 

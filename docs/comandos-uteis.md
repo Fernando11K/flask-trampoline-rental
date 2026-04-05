@@ -1,6 +1,6 @@
 # Comandos úteis
 
-Referência rápida para terminal. Execute na **raiz do projeto**, com o **ambiente virtual ativado** e dependências instaladas (`pip install -r requirements.txt`).
+Referência rápida para terminal. Execute na **raiz do projeto**, com o **ambiente virtual ativado** e dependências instaladas (`pip install -r requirements.txt`). Visão geral da API, rotas e link do **frontend** ([trampoline-rental](https://github.com/Fernando11K/trampoline-rental)): [`README.md`](../README.md).
 
 > Em alguns shells use `flask --app app:create_app ...` (sem aspas simples em torno de `app:create_app`).
 
