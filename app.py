@@ -6,7 +6,11 @@ from core.error_handlers import register_error_handlers
 from extensions import db, migrate
 from schemas.error_schema import ErrorSchema
 from schemas.rent_path import RentIdPath
-from schemas.rent_schema import RentViewSchema
+from schemas.rent_schema import (
+    CancelRentResponseSchema,
+    RentListViewSchema,
+    RentViewSchema,
+)
 
 
 def create_app():
@@ -37,28 +41,28 @@ def create_app():
         """
         return redirect('/openapi')
 
-    @app.post("/rent", tags=[rent_tag], responses={"201": RentViewSchema, "409": ErrorSchema})
-    def add_rent(form: RentSchema):
+    @app.post("/rent",tags=[rent_tag], responses={"201": RentViewSchema, "409": ErrorSchema, "500": ErrorSchema,},)
+    def add_rent(body: RentSchema):
         """
-        Registra um aluguel
+        Registra um aluguel (corpo: application/json).
         """
-        return service.add_rent(form)
+        return service.add_rent(body)
 
-    @app.get("/rent", tags=[rent_tag])
+    @app.get("/rent", tags=[rent_tag], responses={"200": RentListViewSchema, "500": ErrorSchema},)
     def get_all():
         """
         Retorna os aluguéis ativos (não cancelados).
         """
         return service.get_all()
 
-    @app.get("/rent/<int:rent_id>", tags=[rent_tag])
+    @app.get("/rent/<int:rent_id>",tags=[rent_tag],responses={"200": RentViewSchema,"400": ErrorSchema,"404": ErrorSchema,"500": ErrorSchema,},)
     def get_by_id(path: RentIdPath):
         """
           Consulta o aluguel pelo id
           """
         return service.get_by_id(path.rent_id)
 
-    @app.delete("/rent/<int:rent_id>", tags=[rent_tag])
+    @app.delete("/rent/<int:rent_id>",tags=[rent_tag],responses={"200": CancelRentResponseSchema, "400": ErrorSchema, "404": ErrorSchema, "500": ErrorSchema,},)
     def delete_by_id(path: RentIdPath):
         return service.delete_by_id(path.rent_id)
 

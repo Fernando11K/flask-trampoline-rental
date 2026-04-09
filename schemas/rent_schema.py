@@ -1,6 +1,7 @@
 from datetime import date
 from decimal import Decimal
-from pydantic import BaseModel, ConfigDict, Field
+
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class RentSchema(BaseModel):
@@ -22,3 +23,13 @@ class RentViewSchema(BaseModel):
     hours_rented: int
     rent_amount: Decimal
     renter: str
+
+
+class RentListViewSchema(RootModel[list[RentViewSchema]]):
+    """Lista de aluguéis ativos (GET /rent)."""
+
+
+class CancelRentResponseSchema(BaseModel):
+    """Corpo da resposta ao cancelar um aluguel (DELETE /rent/{id})."""
+
+    message: str

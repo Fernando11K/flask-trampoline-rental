@@ -23,6 +23,6 @@ def register_error_handlers(app):
         return jsonify({
             "status": HTTPStatus.INTERNAL_SERVER_ERROR.value,
             "error": HTTPStatus.INTERNAL_SERVER_ERROR.name,
-            "message": "Ocorreu um erro inesperado. Tente novamente.",
+            "message": "Ocorreu um erro inesperado. Tente novamente mais tarde.",
             "timestamp": datetime.now().isoformat(),
         }), HTTPStatus.INTERNAL_SERVER_ERROR.value

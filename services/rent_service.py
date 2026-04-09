@@ -1,5 +1,6 @@
 import logging
 
+from flask import jsonify
 from sqlalchemy import select, exists, and_
 
 from core.exceptions import BusinessError, ConflictError, InternalError, NotFoundError
@@ -12,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 class RentService:
     ALUGUEL_NAO_LOCALIZADO = "Aluguel não localizado"
-    ALUGUEL_ESTA_CANCELADO = "Este aluguel está cancelado"
+    ALUGUEL_ESTA_CANCELADO = "Este aluguel já foi cancelado"
     MSG_ALUGUEL_CANCELADO = "Aluguel cancelado com sucesso!"
 
     def add_rent(self, payload: RentSchema) -> tuple[dict, int]:
@@ -83,7 +84,7 @@ class RentService:
         rent.canceled = True
         db.session.commit()
 
-        return {"message": self.MSG_ALUGUEL_CANCELADO}, 200
+        return jsonify({"message": self.MSG_ALUGUEL_CANCELADO}), 200
 
     def _rent_to_view(self, rent: Rent) -> dict:
         return RentViewSchema.model_validate(rent).model_dump(mode="json")
