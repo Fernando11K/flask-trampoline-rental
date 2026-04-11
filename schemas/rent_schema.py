@@ -30,6 +30,6 @@ class RentListViewSchema(RootModel[list[RentViewSchema]]):
 
 
 class CancelRentResponseSchema(BaseModel):
-    """Corpo da resposta ao cancelar um aluguel (DELETE /rent/{id})."""
+    """Corpo da resposta ao cancelar um aluguel (PATCH /rent/{id})."""
 
     message: str

@@ -37,34 +37,40 @@ def create_app():
     @app.get('/', tags=[home_tag])
     def home():
         """
-        Redireciona a raiz para a documentação interativa da API (OpenAPI).
+            Redireciona a raiz para a documentação interativa da API (OpenAPI).
         """
         return redirect('/openapi')
 
-    @app.post("/rent",tags=[rent_tag], responses={"201": RentViewSchema, "409": ErrorSchema, "500": ErrorSchema,},)
+    @app.post("/rent", tags=[rent_tag], responses={"201": RentViewSchema, "409": ErrorSchema, "500": ErrorSchema, }, )
     def add_rent(body: RentSchema):
         """
-        Registra um aluguel (corpo: application/json).
+            Registra um aluguel (corpo: application/json).
         """
         return service.add_rent(body)
 
-    @app.get("/rent", tags=[rent_tag], responses={"200": RentListViewSchema, "500": ErrorSchema},)
+    @app.get("/rent", tags=[rent_tag], responses={"200": RentListViewSchema, "500": ErrorSchema}, )
     def get_all():
         """
-        Retorna os aluguéis ativos (não cancelados).
+            Retorna os aluguéis ativos (não cancelados).
         """
         return service.get_all()
 
-    @app.get("/rent/<int:rent_id>",tags=[rent_tag],responses={"200": RentViewSchema,"400": ErrorSchema,"404": ErrorSchema,"500": ErrorSchema,},)
+    @app.get("/rent/<int:rent_id>", tags=[rent_tag],
+             responses={"200": RentViewSchema, "400": ErrorSchema, "404": ErrorSchema, "500": ErrorSchema, }, )
     def get_by_id(path: RentIdPath):
         """
-          Consulta o aluguel pelo id
-          """
+            Consulta o aluguel pelo id
+        """
         return service.get_by_id(path.rent_id)
 
-    @app.delete("/rent/<int:rent_id>",tags=[rent_tag],responses={"200": CancelRentResponseSchema, "400": ErrorSchema, "404": ErrorSchema, "500": ErrorSchema,},)
-    def delete_by_id(path: RentIdPath):
-        return service.delete_by_id(path.rent_id)
+    @app.patch("/rent/<int:rent_id>", tags=[rent_tag],
+                responses={"200": CancelRentResponseSchema, "400": ErrorSchema, "404": ErrorSchema,
+                           "500": ErrorSchema, }, )
+    def cancel_by_id(path: RentIdPath):
+        """
+            Cancela o aluguel pelo id
+        """
+        return service.cancel_by_id(path.rent_id)
 
     register_error_handlers(app)
 

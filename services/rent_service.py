@@ -75,7 +75,7 @@ class RentService:
             logger.exception("Falha ao listar aluguéis")
             raise InternalError("Não foi possível listar os aluguéis. Tente novamente mais tarde.")
 
-    def delete_by_id(self, rent_id: int):
+    def cancel_by_id(self, rent_id: int):
         rent = db.session.get(Rent, rent_id)
         if not rent:
             raise NotFoundError(self.ALUGUEL_NAO_LOCALIZADO)
