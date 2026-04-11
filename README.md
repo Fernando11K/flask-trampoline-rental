@@ -200,7 +200,7 @@ Uma cópia destes comandos está em **[`docs/comandos-uteis.md`](docs/comandos-u
 | `POST /rent` | Criar aluguel |
 | `GET /rent` | Listar aluguéis **ativos** (não cancelados) |
 | `GET /rent/<id>` | Buscar aluguel ativo por identificador |
-| `DELETE /rent/<id>` | Cancelar aluguel (marca como cancelado; a data volta a ficar disponível) |
+| `PATCH /rent/<id>` | Cancelar aluguel (marca como cancelado; a data volta a ficar disponível) |
 
 Detalhes de contrato, códigos de resposta e exemplos estão na OpenAPI em **`/openapi`**.
 
