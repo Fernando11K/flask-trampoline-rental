@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import BaseModel, ConfigDict, Field, RootModel, field_validator
 
 
 class RentSchema(BaseModel):
@@ -9,6 +9,13 @@ class RentSchema(BaseModel):
     hours_rented: int = Field(default=5, gt=0)
     rent_amount: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     renter: str = Field(min_length=3, max_length=50)
+
+    @field_validator("rent_date")
+    @classmethod
+    def validate_rent_date(cls, value):
+        if value < date.today():
+            raise ValueError("A data de aluguel deve ser hoje ou uma data futura")
+        return value
 
 
 class RentViewSchema(BaseModel):

@@ -16,7 +16,7 @@ from schemas.rent_schema import (
 def create_app():
     info = Info(title="Trampoline Rental API", version="0.0.1")
     app = OpenAPI(__name__, info=info)
-    CORS(app)
+    CORS(app)#Somente em desenvolvimento
 
     home_tag = Tag(name="Documentação", description="Seleção de documentação: Swagger, Redoc ou RapiDoc")
     rent_tag = Tag(name="Rent", description="Registro, consulta e cancelamento de aluguéis de trampolins")

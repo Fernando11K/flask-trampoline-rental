@@ -1,7 +1,7 @@
 import logging
 
 from flask import jsonify
-from sqlalchemy import select, exists, and_
+from sqlalchemy import select, exists, and_, desc
 
 from core.exceptions import BusinessError, ConflictError, InternalError, NotFoundError
 from extensions import db
@@ -60,7 +60,10 @@ class RentService:
 
     def get_all(self) -> tuple[list[dict], int]:
         try:
-            stmt = select(Rent).where(Rent.canceled == False)
+            stmt = (select(Rent)
+                    .where(Rent.canceled == False)
+                    .order_by(Rent.rent_date)
+                    )
             rents = db.session.scalars(stmt).all()
             logger.debug("Listando aluguéis ativos: %s registro(s)", len(rents))
 
