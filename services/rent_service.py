@@ -1,7 +1,7 @@
 import logging
 
 from flask import jsonify
-from sqlalchemy import select, exists, and_, desc
+from sqlalchemy import select, exists, and_
 
 from core.exceptions import BusinessError, ConflictError, InternalError, NotFoundError
 from extensions import db
@@ -14,7 +14,10 @@ logger = logging.getLogger(__name__)
 class RentService:
     ALUGUEL_NAO_LOCALIZADO = "Aluguel não localizado"
     ALUGUEL_ESTA_CANCELADO = "Este aluguel já foi cancelado"
+    ALUGUEL_NAO_ESTA_CANCELADO = "Este aluguel não está cancelado"
     MSG_ALUGUEL_CANCELADO = "Aluguel cancelado com sucesso!"
+    MSG_ALUGUEL_REAGENDADO = "Aluguel reagendado com sucesso!"
+    MSG_ALUGUEL_EXCLUIDO = "Aluguel excluído com sucesso!"
 
     def add_rent(self, payload: RentSchema) -> tuple[dict, int]:
         try:
@@ -47,9 +50,7 @@ class RentService:
             if not rent:
                 logger.info("%s id=%s", self.ALUGUEL_NAO_LOCALIZADO, rent_id)
                 raise NotFoundError(self.ALUGUEL_NAO_LOCALIZADO)
-            if rent.canceled:
-                raise BusinessError(self.ALUGUEL_ESTA_CANCELADO)
-            
+
             return self._rent_to_view(rent), 200
         except BusinessError:
             raise
@@ -61,11 +62,10 @@ class RentService:
     def get_all(self) -> tuple[list[dict], int]:
         try:
             stmt = (select(Rent)
-                    .where(Rent.canceled == False)
                     .order_by(Rent.rent_date)
                     )
             rents = db.session.scalars(stmt).all()
-            logger.debug("Listando aluguéis ativos: %s registro(s)", len(rents))
+            logger.debug("Listando aluguéis: %s registro(s)", len(rents))
 
             lista_rents = []
             for r in rents:
@@ -79,19 +79,65 @@ class RentService:
             raise InternalError("Não foi possível listar os aluguéis. Tente novamente mais tarde.")
 
     def cancel_by_id(self, rent_id: int):
-        rent = db.session.get(Rent, rent_id)
-        if not rent:
-            raise NotFoundError(self.ALUGUEL_NAO_LOCALIZADO)
-        if rent.canceled:
-            raise BusinessError(self.ALUGUEL_ESTA_CANCELADO)
-        rent.canceled = True
-        db.session.commit()
+        try:
+            rent = db.session.get(Rent, rent_id)
+            if not rent:
+                raise NotFoundError(self.ALUGUEL_NAO_LOCALIZADO)
+            if rent.canceled:
+                raise BusinessError(self.ALUGUEL_ESTA_CANCELADO)
+            rent.canceled = True
+            db.session.commit()
+            return jsonify({"message": self.MSG_ALUGUEL_CANCELADO}), 200
+        except BusinessError:
+            raise
+        except Exception:
+            db.session.rollback()
+            logger.exception("Falha ao cancelar aluguel id=%s", rent_id)
+            raise InternalError("Não foi possível cancelar o aluguel. Tente novamente.")
 
-        return jsonify({"message": self.MSG_ALUGUEL_CANCELADO}), 200
+    def reactivate_by_id(self, rent_id: int):
+        try:
+            rent = db.session.get(Rent, rent_id)
+            if not rent:
+                raise NotFoundError(self.ALUGUEL_NAO_LOCALIZADO)
+            if not rent.canceled:
+                raise BusinessError(self.ALUGUEL_NAO_ESTA_CANCELADO)
+            if self._active_rent_on_date(rent.rent_date, exclude_id=rent.id):
+                raise ConflictError(f"Já existe um aluguel agendado para a data {rent.rent_date}")
+
+            rent.canceled = False
+            db.session.commit()
+            return jsonify({"message": self.MSG_ALUGUEL_REAGENDADO}), 200
+        except BusinessError:
+            raise
+        except Exception:
+            db.session.rollback()
+            logger.exception("Falha ao reagendar aluguel id=%s", rent_id)
+            raise InternalError("Não foi possível reagendar o aluguel. Tente novamente.")
+
+    def delete_by_id(self, rent_id: int):
+        try:
+            rent = db.session.get(Rent, rent_id)
+            if not rent:
+                raise NotFoundError(self.ALUGUEL_NAO_LOCALIZADO)
+
+            db.session.delete(rent)
+            db.session.commit()
+            return jsonify({"message": self.MSG_ALUGUEL_EXCLUIDO}), 200
+        except BusinessError:
+            raise
+        except Exception:
+            db.session.rollback()
+            logger.exception("Falha ao excluir aluguel id=%s", rent_id)
+            raise InternalError("Não foi possível excluir o aluguel. Tente novamente.")
 
     def _rent_to_view(self, rent: Rent) -> dict:
         return RentViewSchema.model_validate(rent).model_dump(mode="json")
 
-    def _active_rent_on_date(self, rent_date) -> bool:
-        stmt = select(exists().where(and_(Rent.rent_date == rent_date, Rent.canceled == False)))
+    def _active_rent_on_date(self, rent_date, exclude_id: int | None = None) -> bool:
+        filters = [Rent.rent_date == rent_date, Rent.canceled == False]
+        if exclude_id is not None:
+            filters.append(Rent.id != exclude_id)
+
+        stmt = select(exists().where(and_(*filters)))
         return db.session.scalar(stmt)

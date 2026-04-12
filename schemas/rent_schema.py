@@ -30,6 +30,7 @@ class RentViewSchema(BaseModel):
     hours_rented: int
     rent_amount: Decimal
     renter: str
+    canceled: bool
 
 
 class RentListViewSchema(RootModel[list[RentViewSchema]]):
@@ -38,5 +39,17 @@ class RentListViewSchema(RootModel[list[RentViewSchema]]):
 
 class CancelRentResponseSchema(BaseModel):
     """Corpo da resposta ao cancelar um aluguel (PATCH /rent/{id})."""
+
+    message: str
+
+
+class ReactivateRentResponseSchema(BaseModel):
+    """Corpo da resposta ao reagendar um aluguel (PATCH /rent/{id}/reactivate)."""
+
+    message: str
+
+
+class DeleteRentResponseSchema(BaseModel):
+    """Corpo da resposta ao excluir um aluguel (DELETE /rent/{id})."""
 
     message: str

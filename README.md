@@ -1,6 +1,8 @@
 # Trampoline Rental API
 
-API REST em **Flask** para **registro, consulta e cancelamento** de aluguéis de trampolins. A documentação interativa segue **OpenAPI 3** (Swagger / Redoc / RapiDoc) via `flask-openapi3`. O armazenamento é **SQLite** em arquivo local, com esquema gerenciado por **Flask-Migrate** (Alembic).
+API REST em **Flask** para **registro, consulta, cancelamento, reagendamento e exclusão** de aluguéis de trampolins. A documentação interativa segue **OpenAPI 3** (Swagger / Redoc / RapiDoc) via `flask-openapi3`. O armazenamento é **SQLite** em arquivo local, com esquema gerenciado por **Flask-Migrate** (Alembic).
+
+Este projeto também faz parte da sprint **Desenvolvimento Full Stack Básico** da **PUC-Rio**.
 
 ## Frontend
 
@@ -198,11 +200,20 @@ Uma cópia destes comandos está em **[`docs/comandos-uteis.md`](docs/comandos-u
 | `GET /` | Redireciona para a documentação OpenAPI |
 | Documentação interativa | Acesse **`/openapi`** após subir o servidor |
 | `POST /rent` | Criar aluguel |
-| `GET /rent` | Listar aluguéis **ativos** (não cancelados) |
-| `GET /rent/<id>` | Buscar aluguel ativo por identificador |
+| `GET /rent` | Listar aluguéis cadastrados (ativos e cancelados; excluídos não retornam) |
+| `GET /rent/<id>` | Buscar aluguel por identificador |
 | `PATCH /rent/<id>` | Cancelar aluguel (marca como cancelado; a data volta a ficar disponível) |
+| `PATCH /rent/<id>/reactivate` | Reagendar aluguel cancelado (`canceled = false`) com validação de conflito de data |
+| `DELETE /rent/<id>` | Excluir aluguel permanentemente |
 
 Detalhes de contrato, códigos de resposta e exemplos estão na OpenAPI em **`/openapi`**.
+
+### Regras de negócio relevantes
+
+- `POST /rent`: não permite criar aluguel quando já existe aluguel **ativo** na mesma data.
+- `PATCH /rent/<id>`: só cancela se o aluguel estiver ativo.
+- `PATCH /rent/<id>/reactivate`: só reage se o aluguel estiver cancelado e se não houver outro aluguel ativo na mesma data.
+- `DELETE /rent/<id>`: remove o agendamento do banco; após exclusão, ele não aparece em `GET /rent`.
 
 ## Estrutura relevante do projeto
 

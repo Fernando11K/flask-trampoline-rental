@@ -8,6 +8,8 @@ from schemas.error_schema import ErrorSchema
 from schemas.rent_path import RentIdPath
 from schemas.rent_schema import (
     CancelRentResponseSchema,
+    DeleteRentResponseSchema,
+    ReactivateRentResponseSchema,
     RentListViewSchema,
     RentViewSchema,
 )
@@ -51,7 +53,7 @@ def create_app():
     @app.get("/rent", tags=[rent_tag], responses={"200": RentListViewSchema, "500": ErrorSchema}, )
     def get_all():
         """
-            Retorna os aluguéis ativos (não cancelados).
+            Retorna os aluguéis cadastrados (ativos e cancelados).
         """
         return service.get_all()
 
@@ -71,6 +73,23 @@ def create_app():
             Cancela o aluguel pelo id
         """
         return service.cancel_by_id(path.rent_id)
+
+    @app.patch("/rent/<int:rent_id>/reactivate", tags=[rent_tag],
+               responses={"200": ReactivateRentResponseSchema, "400": ErrorSchema, "404": ErrorSchema,
+                          "409": ErrorSchema, "500": ErrorSchema, }, )
+    def reactivate_by_id(path: RentIdPath):
+        """
+            Reagenda o aluguel cancelado pelo id
+        """
+        return service.reactivate_by_id(path.rent_id)
+
+    @app.delete("/rent/<int:rent_id>", tags=[rent_tag],
+                responses={"200": DeleteRentResponseSchema, "404": ErrorSchema, "500": ErrorSchema, }, )
+    def delete_by_id(path: RentIdPath):
+        """
+            Exclui o aluguel pelo id
+        """
+        return service.delete_by_id(path.rent_id)
 
     register_error_handlers(app)
 
